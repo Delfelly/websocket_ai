@@ -1,8 +1,11 @@
 from flask import Flask, request, jsonify, send_from_directory
+from flask_sock import Sock
 import os
 import shutil
+import json
 
 app = Flask(__name__)
+sock = Sock(app)
 
 # Directory to store uploaded files
 UPLOAD_DIR = "./uploads"
@@ -55,6 +58,26 @@ def get_upload(filename):
         return send_from_directory(UPLOAD_DIR, filename), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@sock.route('/ws')
+def websocket_handler(ws):
+    while True:
+        data = ws.receive()
+        if data is None:
+            break
+
+        try:
+            payload = json.loads(data)
+        except json.JSONDecodeError:
+            ws.send(json.dumps({"error": "Invalid JSON payload"}))
+            continue
+
+        command = payload.get("command")
+        if command == "hellowrld":
+            ws.send(json.dumps({"command": "hellowrld", "message": "Hello world from websocket"}))
+        else:
+            ws.send(json.dumps({"error": "Unknown command", "received": command}))
 
 if __name__ == "__main__":
     app.run(debug=True)

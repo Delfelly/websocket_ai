@@ -1,0 +1,10 @@
+@wsUrl = ws://127.0.0.1:5000/ws
+
+### Open websocket connection
+WEBSOCKET {{wsUrl}}
+
+### Send hellowrld command
+{"command":"hellowrld"}
+
+### Expected response
+{"command":"hellowrld","message":"Hello world from websocket"}

@@ -1,0 +1,31 @@
+@baseUrl = http://127.0.0.1:5000
+@audioFilePath = ../../resource/Crash Bandicoot Woah!.wav
+@audioFileName = Crash Bandicoot Woah!.wav
+@audioFileNameEncoded = Crash%20Bandicoot%20Woah%21.wav
+
+### 1) Home
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2) Upload audio file
+POST {{baseUrl}}/upload
+Content-Type: multipart/form-data; boundary=Boundary123
+
+--Boundary123
+Content-Disposition: form-data; name="file"; filename="{{audioFileName}}"
+Content-Type: audio/wav
+
+< {{audioFilePath}}
+--Boundary123--
+
+### 3) List uploaded files
+GET {{baseUrl}}/list-uploads
+Accept: application/json
+
+### 4) Get uploaded audio file
+GET {{baseUrl}}/get-upload/{{audioFileNameEncoded}}
+Accept: */*
+
+### 5) Clear uploads directory
+POST {{baseUrl}}/clear-uploads
+Accept: application/json
